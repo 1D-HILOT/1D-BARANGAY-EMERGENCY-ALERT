@@ -30,7 +30,7 @@ function auth_start(string $title):void{echo '<!doctype html><html lang="en"><he
 function auth_end():void{echo '<p class="auth-foot small">For residents throughout the Municipality of Mamburao.</p></section></div></body></html>';}
 
 $page=$_GET['page']??(current_user()?'dashboard':'login');
-$public=['login','register','forgot','reset'];
+$public=['login','register'];
 if(!in_array($page,$public,true))require_user();
 
 if($_SERVER['REQUEST_METHOD']==='POST'){
@@ -67,25 +67,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    require_staff();$status=$_POST['status']??'';if(!in_array($status,['acknowledged','dispatched','resolved','cancelled'],true))throw new RuntimeException('Invalid report status.');
    db()->prepare('UPDATE emergency_reports SET status=?,responder_notes=? WHERE id=?')->execute([$status,trim($_POST['notes']??''),(int)$_POST['report_id']]);notice('Report status updated.');go('admin');
   }
-  if($action==='forgot'){
-   $identity=trim($_POST['identity']??'');$q=db()->prepare('SELECT id,email FROM users WHERE email=? OR mobile=? LIMIT 1');$q->execute([$identity,$identity]);$u=$q->fetch();
-   if($u&&!empty($u['email'])){$raw=bin2hex(random_bytes(32));$hash=hash('sha256',$raw);$expires=date('Y-m-d H:i:s',time()+3600);db()->prepare('INSERT INTO password_resets(user_id,token_hash,expires_at) VALUES(?,?,?)')->execute([$u['id'],$hash,$expires]);$base=APP_URL?:(((!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')?'https':'http').'://'.$_SERVER['HTTP_HOST'].rtrim(dirname($_SERVER['SCRIPT_NAME']),'/').'/');$url=$base.'index.php?page=reset&token='.$raw;@mail($u['email'],'ACTIONAGAD password reset',"Reset your password within one hour:\n\n".$url,'From: '.MAIL_FROM);}
-   notice('If an account with a registered email exists, reset instructions have been sent.');go('login');
-  }
-  if($action==='reset'){
-   $pw=$_POST['password']??'';if(strlen($pw)<8||$pw!==($_POST['confirm_password']??''))throw new RuntimeException('Passwords must match and be at least 8 characters.');
-   $q=db()->prepare('SELECT id,user_id FROM password_resets WHERE token_hash=? AND used_at IS NULL AND expires_at>NOW() LIMIT 1');$q->execute([hash('sha256',$_POST['token']??'')]);$r=$q->fetch();if(!$r)throw new RuntimeException('Reset link is invalid or expired.');
-   db()->prepare('UPDATE users SET password_hash=? WHERE id=?')->execute([password_hash($pw,PASSWORD_DEFAULT),$r['user_id']]);db()->prepare('UPDATE password_resets SET used_at=NOW() WHERE id=?')->execute([$r['id']]);notice('Password updated. Sign in with your new password.');go('login');
-  }
  }catch(RuntimeException $x){notice($x->getMessage(),'error');go($page);}catch(PDOException $x){error_log($x->getMessage());notice($x->getCode()==='23000'?'Email or mobile number is already registered.':'Database error. Check config.php and import database/schema.sql.','error');go($page);}catch(Throwable $x){error_log($x->getMessage());notice('Unexpected error. Please try again.','error');go($page);}
 }
 
-if(in_array($page,$public,true)&&current_user()&&$page!=='reset')go('dashboard');
-if($page==='login'){auth_start('Sign in');echo '<h2>Welcome back</h2><p class="muted">Sign in to request assistance and check your reports.</p><form method="post"><input type="hidden" name="csrf" value="'.h(token()).'"><input type="hidden" name="action" value="login"><div class="field"><label>Email or mobile number</label><input name="identity" required autocomplete="username"></div><div class="field"><label>Password</label><input type="password" name="password" required autocomplete="current-password"></div><button class="btn">Sign in</button></form><p class="auth-foot"><a href="index.php?page=forgot">Forgot password?</a> · <a href="index.php?page=register">Create account</a></p>';auth_end();exit;}
+if(in_array($page,$public,true)&&current_user())go('dashboard');
+if($page==='login'){auth_start('Sign in');echo '<h2>Welcome back</h2><p class="muted">Sign in to request assistance and check your reports.</p><form method="post"><input type="hidden" name="csrf" value="'.h(token()).'"><input type="hidden" name="action" value="login"><div class="field"><label>Email or mobile number</label><input name="identity" required autocomplete="username"></div><div class="field"><label>Password</label><input type="password" name="password" required autocomplete="current-password"></div><button class="btn">Sign in</button></form><p class="auth-foot"><a href="index.php?page=register">Create account</a></p>';auth_end();exit;}
 if($page==='register'){auth_start('Register');echo '<h2>Create resident account</h2><form method="post"><input type="hidden" name="csrf" value="'.h(token()).'"><input type="hidden" name="action" value="register"><div class="field"><label>Full name</label><input name="full_name" required maxlength="120"></div><div class="two"><div class="field"><label>Email (optional)</label><input type="email" name="email"></div><div class="field"><label>Mobile number</label><input name="mobile" required></div></div><div class="field"><label>Barangay</label><select name="barangay" required><option value="">Choose barangay</option>';foreach($barangays as $b)echo '<option>'.h($b).'</option>';echo '</select></div><div class="two"><div class="field"><label>Password (8+ characters)</label><input type="password" name="password" minlength="8" required></div><div class="field"><label>Confirm password</label><input type="password" name="confirm_password" minlength="8" required></div></div><button class="btn">Create account</button></form><p class="auth-foot">Already registered? <a href="index.php?page=login">Sign in</a></p>';auth_end();exit;}
-if($page==='forgot'){auth_start('Password recovery');echo '<h2>Forgot password?</h2><p class="muted">Enter your registered email or mobile. Reset links are sent to registered email addresses.</p><form method="post"><input type="hidden" name="csrf" value="'.h(token()).'"><input type="hidden" name="action" value="forgot"><div class="field"><label>Email or mobile</label><input name="identity" required></div><button class="btn">Send reset instructions</button></form><p class="auth-foot"><a href="index.php?page=login">Back to sign in</a></p>';auth_end();exit;}
-if($page==='reset'){auth_start('Reset password');echo '<h2>Choose a new password</h2><form method="post"><input type="hidden" name="csrf" value="'.h(token()).'"><input type="hidden" name="action" value="reset"><input type="hidden" name="token" value="'.h($_GET['token']??'').'"><div class="field"><label>New password</label><input type="password" name="password" minlength="8" required></div><div class="field"><label>Confirm password</label><input type="password" name="confirm_password" minlength="8" required></div><button class="btn">Update password</button></form>';auth_end();exit;}
-
 start_page(ucfirst($page));echo '<main class="shell">';notices();
 if($page==='dashboard'){
  $q=db()->prepare("SELECT COUNT(*) total,SUM(status IN ('submitted','acknowledged','dispatched')) active FROM emergency_reports WHERE user_id=?");$q->execute([current_user()['id']]);$s=$q->fetch();
