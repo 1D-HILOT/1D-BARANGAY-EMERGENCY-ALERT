@@ -34,15 +34,5 @@ CREATE TABLE IF NOT EXISTS emergency_reports(
  KEY idx_reports_user(user_id,created_at), KEY idx_reports_status(status,created_at), KEY idx_reports_type(emergency_type),
  CONSTRAINT fk_reports_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-CREATE TABLE IF NOT EXISTS password_resets(
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
- user_id BIGINT UNSIGNED NOT NULL,
- token_hash CHAR(64) NOT NULL,
- expires_at DATETIME NOT NULL,
- used_at DATETIME DEFAULT NULL,
- created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
- UNIQUE KEY uq_reset_token(token_hash), KEY idx_reset_user(user_id),
- CONSTRAINT fk_reset_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 -- Promote your own registered account after setup:
 -- UPDATE users SET role='admin' WHERE email='your-email@example.com';
