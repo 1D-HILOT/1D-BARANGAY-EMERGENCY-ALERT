@@ -23,9 +23,6 @@ PHP/MySQL emergency reporting application for residents across all barangays in 
 7. Sign out and sign back in. The Response Desk link will appear for admin/responder accounts.
 8. Test all flows on HTTPS before public use.
 
-## Password reset
-The application creates expiring, single-use reset tokens and attempts delivery using PHP mail(). Email delivery depends on host support. Configure a working SMTP service if PHP mail is unavailable. Do not expose reset tokens.
-
 ## Emergency contact numbers
 The current values in index.php are:
 - Medical / Municipal Health Office: 0956-478-1967
