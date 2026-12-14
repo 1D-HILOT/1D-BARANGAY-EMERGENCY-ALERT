@@ -5,7 +5,7 @@ session_name(SESSION_NAME);
 session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>'/']);
 session_start();
 
-$barangays=['Balansay','Batong-Buhay','Bayanan I','Bayanan II','Bethel','Cabacao','Payompon','Poblacion 1','Poblacion 2','Poblacion 3','Poblacion 4','San Luis','Tangkalan','Tayamaan'];
+$barangays=['Balansay','Fatima','Payompon','Poblacion 1','Poblacion 2','Poblacion 3','Poblacion 4','Poblacion 5','Poblacion 6','Poblacion 7','Poblacion 8','San Luis','Talabaan','Tangkalan','Tayamaan'];
 $services=[
  'medical'=>['Medical / Ambulance','Municipal Health Office','0956-478-1967','🚑',['Cardiac emergency','Difficulty breathing','Vehicular accident / injury','Stroke symptoms','Maternity / childbirth','Other medical condition']],
  'fire'=>['Fire Rescue','BFP Mamburao','0945-726-4206','🚒',['Residential fire','Commercial building fire','Grass / forest fire','Electrical fire','Vehicle fire','Other fire incident']],
