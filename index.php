@@ -13,7 +13,7 @@ $services=[
  'disaster'=>['Flood & Disaster','Mamburao MDRRMO','0977-337-9723','🌊',['Flood / rising water','Evacuation assistance','Landslide','Fallen tree / structural damage','Strong winds / storm damage','Other disaster']]
 ];
 function h($v):string{return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
-function go(string $p='dashboard'):never{header('Location: index.php?page='.rawurlencode($p));exit;}
+function go(string $p='dashboard'):never{$params=['page'=>$p];if($p==='report'&&!empty($_GET['type']))$params['type']=$_GET['type'];header('Location: index.php?'.http_build_query($params));exit;}
 function current_user():?array{return $_SESSION['user']??null;}
 function require_user():void{if(!current_user())go('login');}
 function require_staff():void{require_user();if(!in_array(current_user()['role'],['admin','responder'],true)){http_response_code(403);exit('Access denied');}}
