@@ -1,0 +1,8 @@
+Options -Indexes
+<FilesMatch "^(config\.php|\.env|composer\.(json|lock))$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^database/ - [F,L]
+</IfModule>
